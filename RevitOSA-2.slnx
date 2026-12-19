@@ -48,5 +48,7 @@
     <File Path="CHANGELOG.md" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/Source/" />
+  <Folder Name="/Source/">
+    <Project Path="source/RevitOSA.Application/RevitOSA.Application.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,14 @@
+<RevitAddIns>
+    <AddIn Type="Application">
+        <Name>RevitOSA.Application</Name>
+        <Assembly>RevitOSA.Application\RevitOSA.Application.dll</Assembly>
+        <AddInId>0B04533D-BE15-436B-AE72-2069439AECFC</AddInId>
+        <FullClassName>RevitOSA.Application.Application</FullClassName>
+        <VendorId>Development</VendorId>
+        <VendorDescription></VendorDescription>
+    </AddIn>
+    <ManifestSettings>
+        <UseRevitContext>False</UseRevitContext>
+        <ContextName>RevitOSA.Application</ContextName>
+    </ManifestSettings>
+</RevitAddIns>

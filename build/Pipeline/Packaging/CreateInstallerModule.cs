@@ -30,7 +30,7 @@ public sealed partial class CreateInstallerModule(IOptions<BuildOptions> buildOp
         var versioningResult = await context.GetModule<ResolveVersioningModule>();
         var versioning = versioningResult.Value;
 
-        var wixTarget = new FilePath(Projects.RevitOSA_2.FullName);
+        var wixTarget = new FilePath(Projects.RevitOSA_Application.FullName);
         var wixInstaller = new FilePath(Projects.Installer.FullName);
 
         await context.Tools.DotNet.BuildAsync(new DotNetBuildOptions
