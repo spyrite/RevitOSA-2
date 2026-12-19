@@ -25,6 +25,12 @@ public static class Host
             DisableDefaults = true
         });
 
+        // Service defaults — общие сервисы (логирование, диагностика) из RevitOSA.ServiceDefaults
+        builder.AddServiceDefaults();
+
+        // ↓ сюда позже добавишь регистрации сервисов модулей
+        // builder.Services.AddSingleton<...>();
+
         _host = builder.Build();
         await _host.StartAsync();
     }

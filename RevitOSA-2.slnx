@@ -10,8 +10,9 @@
     <BuildType Name="Release.R25" />
     <BuildType Name="Release.R26" />
     <BuildType Name="Release.R27" />
+    <Platform Name="x64" />
   </Configurations>
-  <Folder Name="/Build/">
+  <Folder Name="/build/">
     <Project Path="build/Build.csproj">
       <BuildType Solution="Debug.R23|*" Project="Debug" />
       <BuildType Solution="Debug.R24|*" Project="Debug" />
@@ -23,10 +24,11 @@
       <BuildType Solution="Release.R25|*" Project="Release" />
       <BuildType Solution="Release.R26|*" Project="Release" />
       <BuildType Solution="Release.R27|*" Project="Release" />
+      <Platform Project="x64" />
       <Build Project="false" />
     </Project>
   </Folder>
-  <Folder Name="/Installer/">
+  <Folder Name="/installer/">
     <Project Path="installer/Installer.csproj">
       <BuildType Solution="Debug.R23|*" Project="Debug" />
       <BuildType Solution="Debug.R24|*" Project="Debug" />
@@ -38,17 +40,28 @@
       <BuildType Solution="Release.R25|*" Project="Release" />
       <BuildType Solution="Release.R26|*" Project="Release" />
       <BuildType Solution="Release.R27|*" Project="Release" />
+      <Platform Project="x64" />
       <Build Project="false" />
     </Project>
   </Folder>
-  <Folder Name="/Output/" />
-  <Folder Name="/Solution Items/">
-    <File Path=".gitignore" />
-    <File Path="build/appsettings.json" />
-    <File Path="CHANGELOG.md" />
-    <File Path="README.md" />
-  </Folder>
-  <Folder Name="/Source/">
-    <Project Path="source/RevitOSA.Application/RevitOSA.Application.csproj" />
+  <Folder Name="/source/">
+    <Project Path="source/RevitOSA.Application/RevitOSA.Application.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="source/RevitOSA.Common/RevitOSA.Common.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="source/RevitOSA.DomainModels/RevitOSA.DomainModels.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="source/RevitOSA.ReinforcementTools/RevitOSA.ReinforcementTools.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="source/RevitOSA.SelectionTools/RevitOSA.SelectionTools.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="source/RevitOSA.ServiceDefaults/RevitOSA.ServiceDefaults.csproj">
+      <Platform Project="x64" />
+    </Project>
   </Folder>
 </Solution>

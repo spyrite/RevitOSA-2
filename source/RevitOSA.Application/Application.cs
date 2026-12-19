@@ -1,5 +1,8 @@
+using Autodesk.Revit.UI;
 using Nice3point.Revit.Toolkit.External;
 using RevitOSA.Application.Commands;
+using RevitOSA.ReinforcementTools.Commands;
+using RevitOSA.SelectionTools.Commands;
 
 namespace RevitOSA.Application;
 
@@ -24,9 +27,24 @@ public class Application : AsyncExternalApplication
 
     private void CreateRibbon()
     {
-        var panel = Application.CreatePanel("Commands", "RevitOSA.Application");
+        // Панель выбора
+        RibbonPanel selectionPanel = Application.CreatePanel("Выбор", "RevitOSA.SelectionTools");
+        selectionPanel.AddPushButton<SelectMirroredWindows>("Зеркальные окна")
+            .SetImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon16.png")
+            .SetLargeImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon32.png");
+        selectionPanel.AddPushButton<SelectMirroredDoors>("Зеркальные двери")
+            .SetImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon16.png")
+            .SetLargeImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon32.png");
+        selectionPanel.AddPushButton<SelectTagsOfSelected>("Марки выбора")
+            .SetImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon16.png")
+            .SetLargeImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon32.png");
 
-        panel.AddPushButton<StartupCommand>("Execute")
+        // Панель армирования
+        RibbonPanel reinforcementPanel = Application.CreatePanel("Армирование", "RevitOSA.ReinforcementTools");
+        reinforcementPanel.AddPushButton<RebarCoversToZeroCommand>("Обнулить ЗС")
+            .SetImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon16.png")
+            .SetLargeImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon32.png");
+        reinforcementPanel.AddPushButton<OverrideHostGraphicsCommand>("Подсветить хосты")
             .SetImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon16.png")
             .SetLargeImage("/RevitOSA.Application;component/Resources/Icons/RibbonIcon32.png");
     }
