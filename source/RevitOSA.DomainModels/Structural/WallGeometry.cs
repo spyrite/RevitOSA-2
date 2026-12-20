@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using RevitOSA.DomainModels.Abstractions;
 
 namespace RevitOSA.DomainModels.Structural;

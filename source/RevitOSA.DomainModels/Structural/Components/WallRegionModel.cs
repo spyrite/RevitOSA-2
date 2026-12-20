@@ -4,36 +4,46 @@ using RevitOSA.DomainModels.Abstractions;
 namespace RevitOSA.DomainModels.Structural.Components;
 
 /// <summary>
-///     Модель участка стены (между пересечениями/концами).
-///     Содержит параметры участка, геометрию и связанные элементы.
+///     Модель участка стены (между пересечениями/концами/отверстиями).
+///     Виртуальный хост — не самостоятельный элемент Revit, а часть стены.
 ///     Лист: зависит только от Revit API.
 /// </summary>
-public class WallRegionModel : RebarHostModel
+/// <remarks>
+///     Конструктор модели участка стены.
+/// </remarks>
+/// <param name="wall">Родительская стена.</param>
+/// <param name="parentGeometry">Геометрия родительской стены.</param>
+/// <param name="startPoint">Начальная точка участка.</param>
+/// <param name="endPoint">Конечная точка участка.</param>
+/// <exception cref="System.ArgumentNullException">Если любой из аргументов равен null.</exception>
+public class WallRegionModel(Wall wall, WallGeometry parentGeometry, XYZ startPoint, XYZ endPoint) : RebarHostModel(wall)
 {
-    /// <summary>
-    ///     Геометрия участка стены (ленивое вычисление).
-    /// </summary>
     private WallRegionGeometry? _geometry;
 
     /// <summary>
-    ///     Стена Revit, к которой принадлежит участок.
+    ///     Родительская стена.
     /// </summary>
-    public Wall Wall { get; }
+    public Wall Wall { get; } = wall;
+
+    /// <summary>
+    ///     Геометрия участка.
+    /// </summary>
+    public override WallRegionGeometry Geometry => _geometry ??= new WallRegionGeometry(ParentWallGeometry, StartPoint, EndPoint);
+
+    /// <summary>
+    ///     Родительская геометрия стены.
+    /// </summary>
+    public WallGeometry ParentWallGeometry { get; } = parentGeometry;
 
     /// <summary>
     ///     Начальная точка участка.
     /// </summary>
-    public XYZ StartPoint { get; }
+    public XYZ StartPoint { get; } = startPoint;
 
     /// <summary>
     ///     Конечная точка участка.
     /// </summary>
-    public XYZ EndPoint { get; }
-
-    /// <summary>
-    ///     Геометрия участка стены.
-    /// </summary>
-    public WallRegionGeometry Geometry => _geometry ??= new WallRegionGeometry(Wall, StartPoint, EndPoint);
+    public XYZ EndPoint { get; } = endPoint;
 
     /// <summary>
     ///     Длина участка.
@@ -49,22 +59,4 @@ public class WallRegionModel : RebarHostModel
     ///     Толщина участка.
     /// </summary>
     public double Thickness => Geometry.Dims.T;
-
-    /// <summary>
-    ///     Конструктор модели участка стены.
-    /// </summary>
-    /// <param name="element">Элемент Revit (должен быть стеной).</param>
-    /// <param name="startPoint">Начальная точка участка.</param>
-    /// <param name="endPoint">Конечная точка участка.</param>
-    /// <exception cref="ArgumentNullException">Если element, startPoint или endPoint равны null.</exception>
-    /// <exception cref="ArgumentException">Если элемент не является стеной.</exception>
-    public WallRegionModel(Element element, XYZ startPoint, XYZ endPoint) : base(element)
-    {
-        if (element is not Wall wall)
-            throw new ArgumentException("Элемент не является стеной", nameof(element));
-
-        Wall = wall;
-        StartPoint = startPoint ?? throw new ArgumentNullException(nameof(startPoint));
-        EndPoint = endPoint ?? throw new ArgumentNullException(nameof(endPoint));
-    }
 }

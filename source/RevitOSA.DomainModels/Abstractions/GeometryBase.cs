@@ -1,7 +1,4 @@
-using Autodesk.Revit.DB;
 using RevitOSA.Common.Tools;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace RevitOSA.DomainModels.Abstractions;
 
@@ -15,7 +12,7 @@ public abstract class GeometryBase
     /// <summary>
     ///     Элемент Revit, для которого вычисляется геометрия.
     /// </summary>
-    protected Element Element { get; }
+    public Element Element { get; }
 
     /// <summary>
     ///     Документ Revit.

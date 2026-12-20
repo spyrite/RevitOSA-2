@@ -1,14 +1,15 @@
-using Autodesk.Revit.DB;
+using RevitOSA.Common.Parameters;
+using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
 
 namespace RevitOSA.DomainModels.Structural;
 
 /// <summary>
 ///     Модель стены Revit.
-///     Содержит параметры стены, геометрию и связанные элементы.
-///     Лист: зависит только от Revit API.
+///     Содержит параметры стены, геометрию, слои и связанные отверстия (только чтение).
+///     Лист: зависит только от Revit API и Common.
 /// </summary>
-public class WallModel : RebarHostModel
+public class WallModel(Element elem) : RebarHostModel(elem)
 {
     /// <summary>
     ///     Геометрия стены (ленивое вычисление).
@@ -16,14 +17,27 @@ public class WallModel : RebarHostModel
     private WallGeometry? _geometry;
 
     /// <summary>
+    ///     Слои конструкции стены (ленивое вычисление).
+    /// </summary>
+    private List<CompoundStructureLayer>? _layers;
+
+    /// <summary>
     ///     Стена Revit.
     /// </summary>
-    public Wall Wall { get; }
+    public Wall Wall { get; } = elem is Wall w
+        ? w
+        : throw new System.ArgumentException("Элемент не является стеной", nameof(elem));
 
     /// <summary>
     ///     Геометрия стены.
     /// </summary>
-    public WallGeometry Geometry => _geometry ??= new WallGeometry(Wall);
+    public override WallGeometry Geometry => _geometry ??= new WallGeometry(Wall);
+
+    /// <summary>
+    ///     Слои конструкции стены (CompoundStructure). Пустой список, если состав не определён.
+    /// </summary>
+    public List<CompoundStructureLayer> Layers =>
+        _layers ??= Wall.WallType.GetCompoundStructure()?.GetLayers().ToList() ?? [];
 
     /// <summary>
     ///     Высота стены.
@@ -51,24 +65,24 @@ public class WallModel : RebarHostModel
     public double TopOffset => Geometry.Dims.OffsetTop;
 
     /// <summary>
-    ///     Отметка нижней грани стены.
+    ///     Отметка нижней грани.
     /// </summary>
     public double ZBot => Geometry.Dims.ZBot;
 
     /// <summary>
-    ///     Отметка верхней грани стены.
+    ///     Отметка верхней грани.
     /// </summary>
     public double ZTop => Geometry.Dims.ZTop;
 
     /// <summary>
-    ///     Id базового уровня стены.
+    ///     Id базового уровня.
     /// </summary>
-    public ElementId BaseLevelId => Geometry.BaseLevelId;
+    public ElementId BaseLevelId => Geometry.LvlIds.Bot;
 
     /// <summary>
-    ///     Id верхнего уровня стены.
+    ///     Id верхнего уровня.
     /// </summary>
-    public ElementId TopLevelId => Geometry.TopLevelId;
+    public ElementId TopLevelId => Geometry.LvlIds.Top;
 
     /// <summary>
     ///     Базовый уровень стены.
@@ -91,21 +105,31 @@ public class WallModel : RebarHostModel
     public string? WallTypeName => WallType.get_Parameter(BuiltInParameter.SYMBOL_NAME_PARAM)?.AsString();
 
     /// <summary>
-    ///     Марка стены.
+    ///     Класс бетона из материала первого слоя конструкции (переопределяет параметр элемента).
     /// </summary>
-    public string? Mark => GetString(BuiltInParameter.ALL_MODEL_MARK);
+    public new string? BClass
+    {
+        get
+        {
+            if (Layers.Count == 0) return base.BClass;
+            if (Doc.GetElement(Layers[0].MaterialId) is not Material material) return base.BClass;
+            if (!ElementParametersReader.IsParameterExistAndHasValue(material, ParameterNames.pp_BClass)) return base.BClass;
+            Parameter par = material.GetParameters(ParameterNames.pp_BClass)[0];
+            return par.StorageType switch
+            {
+                StorageType.Integer => "B" + par.AsInteger(),
+                StorageType.Double => "B" + par.AsDouble(),
+                StorageType.String => par.AsString(),
+                _ => base.BClass
+            };
+        }
+    }
 
     /// <summary>
-    ///     Конструктор модели стены.
+    ///     Id отверстий/проёмов, вставленных в стену (сырые ElementId; типизированные VoidModel — следующий кластер).
     /// </summary>
-    /// <param name="element">Элемент Revit (должен быть стеной).</param>
-    /// <exception cref="ArgumentNullException">Если element равен null.</exception>
-    /// <exception cref="ArgumentException">Если элемент не является стеной.</exception>
-    public WallModel(Element element) : base(element)
-    {
-        if (element is not Wall wall)
-            throw new ArgumentException("Элемент не является стеной", nameof(element));
-
-        Wall = wall;
-    }
+    /// <returns>Список Id FamilyInstance-вставок, хостом которых является эта стена.</returns>
+    public List<ElementId> GetVoidIds()
+        => [.. Wall.FindInserts(false, false, false, false)
+            .Where(id => Doc.GetElement(id) is FamilyInstance fi && fi.Host?.Id == Wall.Id)];
 }

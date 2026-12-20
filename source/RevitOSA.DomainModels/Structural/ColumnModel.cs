@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using RevitOSA.DomainModels.Abstractions;
 
@@ -24,7 +23,7 @@ public class ColumnModel : RebarHostModel
     /// <summary>
     ///     Геометрия колонны.
     /// </summary>
-    public ColumnGeometry Geometry => _geometry ??= new ColumnGeometry(Column);
+    public override ColumnGeometry Geometry => _geometry ??= new ColumnGeometry(Column);
 
     /// <summary>
     ///     Высота колонны.
@@ -99,13 +98,13 @@ public class ColumnModel : RebarHostModel
     /// <summary>
     ///     Конструктор модели колонны.
     /// </summary>
-    /// <param name="element">Элемент Revit (должен быть колонной).</param>
+    /// <param name="elem">Элемент Revit (должен быть колонной).</param>
     /// <exception cref="ArgumentNullException">Если element равен null.</exception>
     /// <exception cref="ArgumentException">Если элемент не является колонной.</exception>
-    public ColumnModel(Element element) : base(element)
+    public ColumnModel(Element elem) : base(elem)
     {
-        if (element is not FamilyInstance familyInstance || !familyInstance.StructuralType.Equals(StructuralType.Column))
-            throw new ArgumentException("Элемент не является колонной", nameof(element));
+        if (elem is not FamilyInstance familyInstance || !familyInstance.StructuralType.Equals(StructuralType.Column))
+            throw new ArgumentException("Элемент не является колонной", nameof(elem));
 
         Column = familyInstance;
     }

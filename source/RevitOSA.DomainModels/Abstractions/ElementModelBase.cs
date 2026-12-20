@@ -1,6 +1,3 @@
-using Autodesk.Revit.DB;
-using JetBrains.Annotations;
-
 namespace RevitOSA.DomainModels.Abstractions;
 
 /// <summary>

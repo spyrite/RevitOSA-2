@@ -1,20 +1,15 @@
-using Autodesk.Revit.DB;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
 
 namespace RevitOSA.DomainModels.Structural;
 
 /// <summary>
-///     Геометрия колонны. Повторяет OLD GeometryColumnCache через ParameterResolver.
+///     Геометрия колонны.
+///     Воспроизводит OLD GeometryColumnCache через ParameterResolver.
 ///     Лист: зависит только от Revit API и Common.
 /// </summary>
-public class ColumnGeometry : GeometryBase
+public class ColumnGeometry : FamilyInstanceGeometry
 {
-    /// <summary>
-    ///     Колонна Revit (FamilyInstance).
-    /// </summary>
-    public FamilyInstance Column { get; }
-
     /// <summary>
     ///     Id базового уровня колонны.
     /// </summary>
@@ -29,21 +24,14 @@ public class ColumnGeometry : GeometryBase
     ///     Конструктор геометрии колонны.
     /// </summary>
     /// <param name="column">Колонна Revit (FamilyInstance).</param>
-    /// <exception cref="ArgumentNullException">Если column равен null.</exception>
-    /// <exception cref="ArgumentException">Если элемент не имеет LocationPoint.</exception>
+    /// <exception cref="System.ArgumentNullException">Если column равен null.</exception>
+    /// <exception cref="System.ArgumentException">Если элемент не имеет LocationPoint.</exception>
     public ColumnGeometry(FamilyInstance column) : base(column)
     {
-        Column = column;
+        if (column.Location is not LocationPoint)
+            throw new System.ArgumentException("Элемент не имеет LocationPoint", nameof(column));
 
-        if (column.Location is not LocationPoint locationPoint)
-            throw new ArgumentException("Элемент не имеет LocationPoint", nameof(column));
-
-        Parameter? parH = ParameterResolver.ResolveHeight(column);
-        Parameter? parB = ParameterResolver.ResolveWidth(column);
         Parameter? parL = ParameterResolver.ResolveLength(column);
-
-        double height = parH is { HasValue: true } ? parH.AsDouble() : 0;
-        double width = parB is { HasValue: true } ? parB.AsDouble() : 0;
         double length = parL is { HasValue: true } ? parL.AsDouble() : 0;
 
         LvlIds = new LevelIds
@@ -56,27 +44,29 @@ public class ColumnGeometry : GeometryBase
         double baseOffset = column.get_Parameter(BuiltInParameter.FAMILY_BASE_LEVEL_OFFSET_PARAM)?.AsDouble() ?? 0;
         double topOffset = column.get_Parameter(BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM)?.AsDouble() ?? 0;
 
-        Transform transform = column.GetTransform();
         Level? baseLevel = Doc.GetElement(LvlIds.Bot) as Level;
         double baseElevation = baseLevel?.Elevation ?? 0;
-        double basePointZ = BasePoint?.Position.Z ?? 0;
 
-        Dirs = new Directions { X = transform.BasisX, Y = transform.BasisY, Z = XYZ.BasisZ };
+        Dirs = new Directions
+        {
+            X = column.GetTransform().BasisX,
+            Y = column.GetTransform().BasisY,
+            Z = XYZ.BasisZ
+        };
 
         Dims = new ControlDimensions
         {
             L = length,
-            T = width,
-            B = width,
-            H = height,
+            T = Dims.B,
+            B = Dims.B,
+            H = Dims.H,
             OffsetBot = baseOffset,
             OffsetTop = topOffset,
             ZBot = baseElevation + baseOffset,
-            ZTop = baseElevation + baseOffset + height
+            ZTop = baseElevation + baseOffset + Dims.H
         };
 
-        // Location минус BasePoint.Position (как в OLD GeometryFamilyInstanceCache)
-        XYZ location = locationPoint.Point - new XYZ(0, 0, basePointZ);
+        XYZ location = ((LocationPoint)column.Location).Point;
 
         Origins = new ControlPoints
         {
