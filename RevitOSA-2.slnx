@@ -48,6 +48,9 @@
     <Project Path="source/RevitOSA.Application/RevitOSA.Application.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="source/RevitOSA.Assistants/RevitOSA.Assistants.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="source/RevitOSA.Common/RevitOSA.Common.csproj">
       <Platform Project="x64" />
     </Project>

@@ -1,11 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 
-namespace RevitOSA.Common.Assistants;
+namespace RevitOSA.Assistants;
 
 /// <summary>
-///     Ассистент для работы с типами защитного слоя арматуры (RebarCoverType).
+///     Ассистент защитного слоя арматуры (RebarCoverType). Работает на транзакциях.
 ///     Лист: зависит только от Revit API.
 /// </summary>
 public static class RebarCoverAssistant
@@ -21,45 +23,38 @@ public static class RebarCoverAssistant
     ];
 
     /// <summary>
-    ///     Возвращает Id существующего типа защитного слоя с заданным расстоянием,
-    ///     либо создаёт новый.
+    ///     Возвращает Id существующего типа защитного слоя с заданным расстоянием, либо создаёт новый.
     /// </summary>
     /// <param name="doc">Документ Revit.</param>
-    /// <param name="dst">Расстояние защитного слоя в футах (внутренние единицы Revit).</param>
+    /// <param name="dst">Расстояние в футах (внутренние единицы).</param>
     /// <returns>Id типа защитного слоя.</returns>
     public static ElementId GetOrCreateRebarCoverIdByDistance(Document doc, double dst)
     {
         FilteredElementCollector collector = new FilteredElementCollector(doc).OfClass(typeof(RebarCoverType));
         foreach (RebarCoverType cover in collector.Cast<RebarCoverType>())
-        {
-            if (System.Math.Round(cover.CoverDistance * 304.8) == dst) return cover.Id;
-        }
+            if (Math.Round(cover.CoverDistance * 304.8) == dst) return cover.Id;
         RebarCoverType newCover;
         using (Transaction tx = new(doc))
         {
             tx.Start("Создание нового типа защитного слоя");
-            newCover = RebarCoverType.Create(doc, ((int)System.Math.Round(dst)).ToString(), dst / 304.8);
+            newCover = RebarCoverType.Create(doc, ((int)Math.Round(dst)).ToString(), dst / 304.8);
             tx.Commit();
         }
         return newCover.Id;
     }
 
     /// <summary>
-    ///     Возвращает Id типов защитного слоя хоста по всем стандартным параметрам.
-    ///     null на позиции означает, что параметр не задан или read-only.
+    ///     Возвращает Id типов защитного слоя хоста по стандартным параметрам (null = не задан/read-only).
     /// </summary>
     /// <param name="elem">Элемент-хост.</param>
-    /// <returns>Список из 6 ElementId? (по числу BuiltInParameter защитного слоя).</returns>
+    /// <returns>Список из 6 ElementId?.</returns>
     public static List<ElementId?> GetHostRebarCoverIds(Element elem)
     {
         List<ElementId?> coverIds = [];
         foreach (BuiltInParameter parameterName in ParameterNames)
         {
-            Parameter coverParameter = elem.get_Parameter(parameterName);
-            if (coverParameter != null && !coverParameter.IsReadOnly)
-                coverIds.Add(coverParameter.AsElementId());
-            else
-                coverIds.Add(null);
+            Parameter? coverParameter = elem.get_Parameter(parameterName);
+            coverIds.Add(coverParameter != null && !coverParameter.IsReadOnly ? coverParameter.AsElementId() : null);
         }
         return coverIds;
     }
@@ -68,33 +63,14 @@ public static class RebarCoverAssistant
     ///     Устанавливает хосту типы защитного слоя из списка Id.
     /// </summary>
     /// <param name="elem">Элемент-хост.</param>
-    /// <param name="coverIds">Список Id типов защитного слоя (null = пропустить).</param>
+    /// <param name="coverIds">Список Id типов (null = пропустить).</param>
     public static void SetRebarCoversToHost(Element elem, List<ElementId?> coverIds)
     {
         for (int i = 0; i < ParameterNames.Count; i++)
         {
-            Parameter coverParameter = elem.get_Parameter(ParameterNames[i]);
+            Parameter? coverParameter = elem.get_Parameter(ParameterNames[i]);
             if (coverParameter != null && !coverParameter.IsReadOnly && coverIds[i] != null)
                 coverParameter.Set(coverIds[i]);
-        }
-    }
-
-    /// <summary>
-    ///     Устанавливает хосту типы защитного слоя по расстояниям.
-    /// </summary>
-    /// <param name="elem">Элемент-хост.</param>
-    /// <param name="doc">Документ Revit.</param>
-    /// <param name="dsts">Расстояния в футах (по числу стандартных параметров).</param>
-    public static void SetRebarCoversToHost(Element elem, Document doc, List<double> dsts)
-    {
-        for (int i = 0; i < ParameterNames.Count; i++)
-        {
-            Parameter coverParameter = elem.get_Parameter(ParameterNames[i]);
-            if (coverParameter != null && !coverParameter.IsReadOnly)
-            {
-                ElementId coverId = GetOrCreateRebarCoverIdByDistance(doc, dsts[i]);
-                coverParameter.Set(coverId);
-            }
         }
     }
 
@@ -108,17 +84,14 @@ public static class RebarCoverAssistant
     {
         for (int i = 0; i < ParameterNames.Count; i++)
         {
-            Parameter coverParameter = elem.get_Parameter(ParameterNames[i]);
+            Parameter? coverParameter = elem.get_Parameter(ParameterNames[i]);
             if (coverParameter != null && !coverParameter.IsReadOnly)
-            {
-                ElementId coverId = GetOrCreateRebarCoverIdByDistance(doc, dst);
-                coverParameter.Set(coverId);
-            }
+                coverParameter.Set(GetOrCreateRebarCoverIdByDistance(doc, dst));
         }
     }
 
     /// <summary>
-    ///     Обнуляет защитный слой арматуры у хоста (если хост валиден).
+    ///     Обнуляет защитный слой арматуры у хоста.
     /// </summary>
     /// <param name="elem">Элемент-хост.</param>
     public static void RebarCoversToZero(Element elem)
@@ -126,8 +99,7 @@ public static class RebarCoverAssistant
         if (!RebarHostData.IsValidHost(elem)) return;
         Document doc = elem.Document;
         RebarHostData hostData = RebarHostData.GetRebarHostData(elem);
-        ElementId coverId = GetOrCreateRebarCoverIdByDistance(doc, 0);
-        if (doc.GetElement(coverId) is RebarCoverType rebarCoverType)
+        if (doc.GetElement(GetOrCreateRebarCoverIdByDistance(doc, 0)) is RebarCoverType rebarCoverType)
             hostData.SetCommonCoverType(rebarCoverType);
     }
 }
