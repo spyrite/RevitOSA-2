@@ -1,11 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
+using RevitOSA.Common.Extractors;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.References;
 using RevitOSA.Common.Tools;
-using RevitOSA.Common.Extractors;
 
 namespace RevitOSA.Assistants;
 
@@ -33,7 +35,7 @@ public static class AssemblyAssistant
     /// <returns>Созданная сборка или null.</returns>
     public static AssemblyInstance? CreateAIFromFamilyInstanceComponents(Document doc, FamilyInstance sourceInst)
     {
-        List<ElementId> memberIds = ExtractingTools.ExtractFamilyInstanceSubComponents(doc, sourceInst);
+        List<ElementId> memberIds = sourceInst.ExtractSubComponents();
         if (memberIds.Count == 0) return null;
 
         ElementId categoryId = doc.GetElement(memberIds[0])?.Category?.Id ?? ElementId.InvalidElementId;
@@ -75,8 +77,8 @@ public static class AssemblyAssistant
             if (elem is null) continue;
 
             if (elem is Rebar rebar)
-                mass += 7850 * (rebar.Volume * System.Math.Pow(304.8, 3)) / System.Math.Pow(10, 9);
-            else if (ElementParametersReader.IsParameterExistAndHasValue(elem, ParameterGuids.p_Mass.ToString()))
+                mass += 7850 * (rebar.Volume * Math.Pow(304.8, 3)) / Math.Pow(10, 9);
+            else if (elem.IsParameterExistAndHasValue(ParameterGuids.p_Mass.ToString()))
                 mass += elem.get_Parameter(ParameterGuids.p_Mass)?.AsDouble() ?? 0;
         }
         return mass;
@@ -98,7 +100,7 @@ public static class AssemblyAssistant
         if (userWorksetIntIds[0] != -1)
             ai.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM)?.Set(userWorksetIntIds[0]);
 
-        foreach (Element elem in new Common.Extractors.ConcreteExtractor(doc, ai).ToElements())
+        foreach (Element elem in new ConcreteExtractor(doc, ai).ToElements())
         {
             if (userWorksetIntIds[1] != -1 && !elem.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM).IsReadOnly)
                 elem.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM).Set(userWorksetIntIds[1]);
@@ -159,8 +161,7 @@ public static class AssemblyAssistant
         if (hostMark.Split('.').Length == 3)
             hostMark = hostMark.Split('.').First() + "." + hostMark.Split('.').Last();
 
-        string name = sheetSetMark + "_" + hostMark;
-        at.Name = name;
+        at.Name = sheetSetMark + "_" + hostMark;
     }
 
     /// <summary>
@@ -185,7 +186,7 @@ public static class AssemblyAssistant
     /// <param name="host">Элемент-хост.</param>
     public static void SetAIToHost(Document doc, AssemblyInstance ai, Element host)
     {
-        if (!Common.Tools.AssemblyTools.IsAIConsistOfRebarOnly(ai) || !RebarHostData.IsValidHost(host)) return;
+        if (!ai.ConsistsOfRebarOnly() || !RebarHostData.IsValidHost(host)) return;
 
         foreach (ElementId subId in ai.GetMemberIds())
         {

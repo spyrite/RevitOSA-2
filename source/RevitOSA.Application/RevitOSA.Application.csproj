@@ -1,4 +1,4 @@
-ï»¿<Project Sdk="Nice3point.Revit.Sdk/6.4.0">
+<Project Sdk="Nice3point.Revit.Sdk/6.4.0">
 
     <PropertyGroup>
         <UseWPF>true</UseWPF>
@@ -6,10 +6,10 @@
         <LaunchRevit>true</LaunchRevit>
         <IsRepackable>true</IsRepackable>
         <EnableDynamicLoading>true</EnableDynamicLoading>
-        <Configurations>Debug.R23;Debug.R24;Debug.R25;Debug.R26;Debug.R27</Configurations>
-		<Configurations>$(Configurations);Release.R23;Release.R24;Release.R25;Release.R26;Release.R27</Configurations>
+        <Configurations>Debug.R25;Debug.R26;Debug.R27</Configurations>
+		<Configurations>$(Configurations);Release.R25;Release.R26;Release.R27</Configurations>
 
-        <!-- ÐŸÐ¾Ð´Ð°Ð²Ð¸Ñ‚ÑŒ Ð¿Ñ€ÐµÐ´ÑƒÐ¿Ñ€ÐµÐ¶Ð´ÐµÐ½Ð¸Ñ ILRepack -->
+        <!-- Ïîäàâèòü ïðåäóïðåæäåíèÿ ILRepack -->
         <ILRepackArgs>/nowarn /internalize</ILRepackArgs>
     </PropertyGroup>
 
@@ -29,7 +29,6 @@
 
         <!-- Development Dependencies -->
         <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" PrivateAssets="all" />
-        <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

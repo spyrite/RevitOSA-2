@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI.Selection;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Filters.ElementFilters;
-using RevitOSA.Common.Tools;
 
 namespace RevitOSA.Common.Filters.SelectionFilters;
 
@@ -19,7 +19,7 @@ public sealed class HostSelectionFilter : ISelectionFilter
 /// <summary>Разрешает выбор хостов с размещённой внутри арматурой.</summary>
 public sealed class HostReinforcedSelectionFilter : ISelectionFilter
 {
-    public bool AllowElement(Element elem) => RebarHostTools.IsHostIsReinforced(elem);
+    public bool AllowElement(Element elem) => elem.IsReinforced();
     public bool AllowReference(Reference reference, XYZ position) => false;
 }
 
@@ -27,6 +27,6 @@ public sealed class HostReinforcedSelectionFilter : ISelectionFilter
 public sealed class HostNonReinforcedSelectionFilter : ISelectionFilter
 {
     public bool AllowElement(Element elem)
-        => StructureElementFilters.Union.PassesFilter(elem) && !RebarHostTools.IsHostIsReinforced(elem);
+        => StructureElementFilters.Union.PassesFilter(elem) && !elem.IsReinforced();
     public bool AllowReference(Reference reference, XYZ position) => false;
 }

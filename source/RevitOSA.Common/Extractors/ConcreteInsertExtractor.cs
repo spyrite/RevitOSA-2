@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
-using RevitOSA.Common.Filters.ElementFilters;
+using RevitOSA.Common.Extensions;
+
 namespace RevitOSA.Common.Extractors;
 
 /// <summary>
@@ -9,7 +10,7 @@ namespace RevitOSA.Common.Extractors;
 ///     с именем семейства, начинающимся на "220_" или "261_Монтажная петля").
 ///     Лист: зависит только от Revit API.
 /// </summary>
-public class ConcreteInsertExtractor : ElementExtractor
+public class ConcreteInsertExtractor(Document doc) : ElementExtractor(doc)
 {
     /// <summary>
     ///     Фильтр экземпляров семейств категорий GenericModel и StructConnections.
@@ -23,21 +24,11 @@ public class ConcreteInsertExtractor : ElementExtractor
             new ElementCategoryFilter(BuiltInCategory.OST_StructConnections)));
 
     /// <summary>
-    ///     Конструктор по всему документу.
-    /// </summary>
-    /// <param name="doc">Документ Revit.</param>
-    public ConcreteInsertExtractor(Document doc) : base(doc)
-    {
-        Collector = new FilteredElementCollector(doc).WherePasses(InstanceFilter);
-        foreach (Element elem in Collector) CheckAndAdd(elem);
-    }
-
-    /// <summary>
     ///     Конструктор по виду.
     /// </summary>
     /// <param name="doc">Документ Revit.</param>
     /// <param name="viewId">Id вида.</param>
-    public ConcreteInsertExtractor(Document doc, ElementId viewId) : base(doc)
+    public ConcreteInsertExtractor(Document doc, ElementId viewId) : this(doc)
     {
         Collector = new FilteredElementCollector(doc, viewId).WherePasses(InstanceFilter);
         foreach (Element elem in Collector) CheckAndAdd(elem);
@@ -48,7 +39,7 @@ public class ConcreteInsertExtractor : ElementExtractor
     /// </summary>
     /// <param name="doc">Документ Revit.</param>
     /// <param name="ai">Сборка (AssemblyInstance).</param>
-    public ConcreteInsertExtractor(Document doc, AssemblyInstance ai) : base(doc)
+    public ConcreteInsertExtractor(Document doc, AssemblyInstance ai) : this(doc)
     {
         Collector = new FilteredElementCollector(doc, ai.GetMemberIds()).WherePasses(InstanceFilter);
         foreach (Element elem in Collector) CheckAndAdd(elem);
@@ -59,7 +50,7 @@ public class ConcreteInsertExtractor : ElementExtractor
     /// </summary>
     /// <param name="doc">Документ Revit.</param>
     /// <param name="host">Элемент-хост.</param>
-    public ConcreteInsertExtractor(Document doc, Element host) : base(doc)
+    public ConcreteInsertExtractor(Document doc, Element host) : this(doc)
     {
         Collector = new FilteredElementCollector(doc).WherePasses(InstanceFilter);
         foreach (Element elem in Collector)
@@ -75,23 +66,9 @@ public class ConcreteInsertExtractor : ElementExtractor
     /// <param name="elem">Элемент Revit.</param>
     protected override void CheckAndAdd(Element elem)
     {
-        if (IsConcreteInsert(elem))
-        {
-            Elems.Add(elem);
-            ElemIds.Add(elem.Id);
-        }
-    }
-
-    /// <summary>
-    ///     Проверяет, является ли элемент закладной деталью (имя семейства начинается на "220_" или "261_Монтажная петля").
-    /// </summary>
-    /// <param name="elem">Элемент Revit.</param>
-    /// <returns>true, если элемент — закладная деталь.</returns>
-    public static bool IsConcreteInsert(Element elem)
-    {
-        if (elem is not FamilyInstance fi) return false;
-        string familyName = fi.Symbol.FamilyName;
-        return familyName.StartsWith("220_") || familyName.StartsWith("261_Монтажная петля");
+        if (!elem.IsConcreteInsert()) return;
+        Elems.Add(elem);
+        ElemIds.Add(elem.Id);
     }
 
     /// <summary>

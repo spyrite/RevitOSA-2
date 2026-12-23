@@ -3,7 +3,7 @@ using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.DB.Structure;
 using RevitOSA.Common.Extractors;
 using RevitOSA.Common.Filters.ElementFilters;
-using RevitOSA.Common.Tools;
+using RevitOSA.Common.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -110,7 +110,7 @@ public static class ElementQueryService
     ///     Возвращает Id армированных хостов.
     /// </summary>
     public static List<ElementId> GetHostsReinforced(Document doc, IEnumerable<ElementId> elementIds)
-        => [.. elementIds.Where(id => RebarHostTools.IsHostIsReinforced(doc.GetElement(id)))];
+        => [.. elementIds.Where(id => doc.GetElement(id).IsReinforced())];
 
     /// <summary>
     ///     Возвращает Id хостов с одним контейнером (с учётом фрагментов) + сами контейнеры.
@@ -119,7 +119,7 @@ public static class ElementQueryService
     {
         List<Element> concrete = GetConcreteElementsFromSet(doc, elementIds);
         List<ElementId> containerIds = [.. elementIds.Where(id => doc.GetElement(id) is RebarContainer)];
-        List<ElementId> hostIds = [.. concrete.Where(elem => RebarHostTools.IsHostIsReinforcedWithOneRCAndDetails(elem)).Select(elem => elem.Id)];
+        List<ElementId> hostIds = [.. concrete.Where(elem => elem.IsReinforcedWithOneRCAndDetails()).Select(elem => elem.Id)];
         hostIds.AddRange(containerIds);
         return hostIds;
     }
@@ -180,8 +180,8 @@ public static class ElementQueryService
     public static (Element? Source, List<Element> Targets) GetHostReinforcedAndHostsNonReinforced(Document doc, IEnumerable<ElementId> elementIds)
     {
         List<Element> concrete = GetConcreteElementsFromSet(doc, elementIds);
-        Element? source = concrete.FirstOrDefault(elem => RebarHostTools.IsHostIsReinforced(elem));
-        List<Element> targets = [.. concrete.Where(elem => !RebarHostTools.IsHostIsReinforced(elem))];
+        Element? source = concrete.FirstOrDefault(elem => elem.IsReinforced());
+        List<Element> targets = [.. concrete.Where(elem => !elem.IsReinforced())];
         return (source, targets);
     }
 
@@ -191,7 +191,7 @@ public static class ElementQueryService
     public static (Element? Source, List<Element> Targets) GetHostReinforcedAndHosts(Document doc, IEnumerable<ElementId> elementIds)
     {
         List<Element> concrete = GetConcreteElementsFromSet(doc, elementIds);
-        Element? source = concrete.FirstOrDefault(elem => RebarHostTools.IsHostIsReinforced(elem));
+        Element? source = concrete.FirstOrDefault(elem => elem.IsReinforced());
         List<Element> targets = source != null ? [.. concrete.Where(elem => elem.Id != source.Id)] : [];
         return (source, targets);
     }
@@ -202,8 +202,8 @@ public static class ElementQueryService
     public static (List<Element> Sources, Element? Target) GetHostsReinforcedAndHostNonReinforced(Document doc, IEnumerable<ElementId> elementIds)
     {
         List<Element> concrete = GetConcreteElementsFromSet(doc, elementIds);
-        List<Element> sources = [.. concrete.Where(elem => RebarHostTools.IsHostIsReinforced(elem))];
-        Element? target = concrete.FirstOrDefault(elem => !RebarHostTools.IsHostIsReinforced(elem));
+        List<Element> sources = [.. concrete.Where(elem => elem.IsReinforced())];
+        Element? target = concrete.FirstOrDefault(elem => !elem.IsReinforced());
         return (sources, target);
     }
 
@@ -213,8 +213,8 @@ public static class ElementQueryService
     public static (Element? Source, Element? Target) GetHostReinforcedAndHostNonReinforced(Document doc, IEnumerable<ElementId> elementIds)
     {
         List<Element> concrete = GetConcreteElementsFromSet(doc, elementIds);
-        Element? source = concrete.FirstOrDefault(elem => RebarHostTools.IsHostIsReinforced(elem));
-        Element? target = concrete.FirstOrDefault(elem => !RebarHostTools.IsHostIsReinforced(elem));
+        Element? source = concrete.FirstOrDefault(elem => elem.IsReinforced());
+        Element? target = concrete.FirstOrDefault(elem => !elem.IsReinforced());
         return (source, target);
     }
 }

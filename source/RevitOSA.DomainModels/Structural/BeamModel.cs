@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
@@ -97,7 +98,7 @@ public class BeamModel(Element elem) : RebarHostModel(elem)
     {
         get
         {
-            if (!ElementParametersReader.IsParameterExistAndHasValue(Beam, ParameterNames.pp_BClass)) return null;
+            if (!Beam.IsParameterExistAndHasValue(ParameterNames.pp_BClass)) return null;
             Parameter par = Beam.GetParameters(ParameterNames.pp_BClass)[0];
             return par.AsString();
         }

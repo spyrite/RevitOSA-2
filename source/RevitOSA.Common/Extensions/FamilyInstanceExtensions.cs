@@ -1,14 +1,38 @@
+using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using RevitOSA.Common.Parameters;
+
 namespace RevitOSA.Common.Extensions;
 
 /// <summary>
 ///     Extension-методы для FamilyInstance.
-///     Заменяют старые статические методы из ParameterResolver.
 ///     Лист: зависит только от Revit API.
 /// </summary>
 public static class FamilyInstanceExtensions
 {
+    /// <summary>
+    ///     Возвращает Id всех субкомпонентов экземпляра семейства (рекурсивно, включая вложенные).
+    ///     Поведение сохранено как в OLD <c>ExtractingTools.ExtractFamilyInstanceSubComponents</c>:
+    ///     дубликаты Id не отсёканы (осознанно, один-в-один с оригиналом).
+    ///     В OLD здесь был риск NRE — каст <c>doc.GetElement(id) as FamilyInstance</c> без null-проверки;
+    ///     добавлен <c>is</c>-паттерн: не-FamilyInstance просто пропускается.
+    /// </summary>
+    /// <param name="inst">Экземпляр семейства-источник.</param>
+    /// <returns>Список Id субкомпонентов. Пустой список, если субкомпонентов нет.</returns>
+    public static List<ElementId> ExtractSubComponents(this FamilyInstance inst)
+    {
+        Document doc = inst.Document;
+        List<ElementId> subComponentIds = [.. inst.GetSubComponentIds()];
+        int i = 0;
+        while (i < subComponentIds.Count)
+        {
+            if (doc.GetElement(subComponentIds[i]) is FamilyInstance subComponent)
+                subComponentIds.AddRange(subComponent.GetSubComponentIds());
+            i++;
+        }
+        return subComponentIds;
+    }
+
     /// <summary>
     ///     Возвращает параметр высоты (каскад: GUID → BuiltInParameter → имена).
     /// </summary>

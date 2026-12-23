@@ -218,4 +218,14 @@ public static class ElementExtensions
         }
         return null;
     }
+
+    /// <summary>
+    ///     Проверяет, является ли элемент закладной деталью
+    ///     (FamilyInstance с именем семейства на "220_" или "261_Монтажная петля").
+    /// </summary>
+    /// <param name="elem">Элемент.</param>
+    /// <returns>true, если элемент — закладная деталь.</returns>
+    public static bool IsConcreteInsert(this Element elem) =>
+        elem is FamilyInstance fi &&
+        (fi.Symbol.FamilyName.StartsWith("220_") || fi.Symbol.FamilyName.StartsWith("261_Монтажная петля"));
 }

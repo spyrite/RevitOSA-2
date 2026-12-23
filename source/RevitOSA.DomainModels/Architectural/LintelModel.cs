@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
@@ -24,7 +25,7 @@ public class LintelModel : ElementModelBase
     /// <summary>
     ///     Марка перемычки.
     /// </summary>
-    public string? Mark => ElementParametersReader.GetElementMark(Lintel);
+    public string? Mark => Lintel.GetElementMark();
 
     /// <summary>
     ///     Зона (общий параметр p_Identity_Zone).

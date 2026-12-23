@@ -1,7 +1,7 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using Autodesk.Revit.UI.Selection;
-using RevitOSA.Common.Tools;
+using RevitOSA.Common.Extensions;
 
 namespace RevitOSA.Common.Filters.SelectionFilters;
 
@@ -9,7 +9,7 @@ namespace RevitOSA.Common.Filters.SelectionFilters;
 public sealed class HRCCombinedSelectionFilter : ISelectionFilter
 {
     public bool AllowElement(Element elem)
-        => RebarHostTools.IsHostIsReinforcedWithOneRCOnly(elem) || elem is RebarContainer;
+        => elem.IsReinforcedWithOneRCOnly() || elem is RebarContainer;
     public bool AllowReference(Reference reference, XYZ position) => false;
 }
 
@@ -17,8 +17,8 @@ public sealed class HRCCombinedSelectionFilter : ISelectionFilter
 public sealed class HAIRCombinedSelectionFilter : ISelectionFilter
 {
     public bool AllowElement(Element elem)
-        => RebarHostTools.IsHostIsReinforced(elem)
-           || (elem is AssemblyInstance ai && AssemblyTools.IsAIConsistOfRebarOnly(ai))
+        => elem.IsReinforced()
+           || (elem is AssemblyInstance ai && ai.ConsistsOfRebarOnly())
            || elem is Rebar;
     public bool AllowReference(Reference reference, XYZ position) => false;
 }

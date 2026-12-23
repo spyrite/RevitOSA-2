@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
@@ -82,7 +83,7 @@ public class SlabModel(Element elem) : RebarHostModel(elem)
     {
         get
         {
-            if (!ElementParametersReader.IsParameterExistAndHasValue(Slab, ParameterNames.pp_BClass)) return null;
+            if (!Slab.IsParameterExistAndHasValue(ParameterNames.pp_BClass)) return null;
             Parameter par = Slab.GetParameters(ParameterNames.pp_BClass)[0];
             return par.AsString();
         }

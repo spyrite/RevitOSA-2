@@ -1,4 +1,5 @@
 using Autodesk.Revit.DB;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
 
@@ -40,7 +41,7 @@ public class ConcreteInsertModel(Element elem) : ElementModelBase(elem)
     /// <summary>
     ///     Марка закладной детали.
     /// </summary>
-    public string? Mark => ElementParametersReader.GetElementMark(Insert);
+    public string? Mark => Insert.GetElementMark();
 
     /// <summary>
     ///     Флаг, является ли элемент закладной деталью (имя семейства начинается на "220_" или "261_Монтажная петля").

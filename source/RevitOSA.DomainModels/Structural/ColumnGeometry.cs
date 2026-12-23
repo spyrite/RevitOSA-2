@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
 
@@ -31,7 +32,7 @@ public class ColumnGeometry : FamilyInstanceGeometry
         if (column.Location is not LocationPoint)
             throw new System.ArgumentException("Элемент не имеет LocationPoint", nameof(column));
 
-        Parameter? parL = ParameterResolver.ResolveLength(column);
+        Parameter? parL = column.GetLengthParameter();
         double length = parL is { HasValue: true } ? parL.AsDouble() : 0;
 
         LvlIds = new LevelIds

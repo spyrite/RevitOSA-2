@@ -13,7 +13,11 @@ public class RebarModel : ElementModelBase
     private RebarBarType? _barType;
     private RebarShape? _shape;
     private List<RebarHookType>? _hookTypes;
+#if REVIT2026_OR_GREATER
+    private List<RebarTerminationOrientation>? _hookOrients;
+#else
     private List<RebarHookOrientation>? _hookOrients;
+#endif
     private List<double>? _hookAngles;
     private Element? _host;
     private List<Curve>? _centerLines;
@@ -92,21 +96,28 @@ public class RebarModel : ElementModelBase
     ];
 
     /// <summary>
-    ///     Ориентации крюков.
+    ///     Ориентации крюков (R2026+: RebarTerminationOrientation, R2025: RebarHookOrientation).
     /// </summary>
+#if REVIT2026_OR_GREATER
+    public List<RebarTerminationOrientation> HookOrients => _hookOrients ??=
+    [Rebar.GetTerminationOrientation(0), Rebar.GetTerminationOrientation(1)];
+#else
     public List<RebarHookOrientation> HookOrients => _hookOrients ??=
-    [
-        Rebar.GetHookOrientation(0),
-        Rebar.GetHookOrientation(1)
-    ];
+    [Rebar.GetHookOrientation(0), Rebar.GetHookOrientation(1)];
+#endif
 
     /// <summary>
     ///     Углы поворота крюков.
     /// </summary>
     public List<double> HookAngles => _hookAngles ??=
     [
+#if REVIT2026_OR_GREATER
+        Rebar.GetTerminationRotationAngle(0),
+        Rebar.GetTerminationRotationAngle(1)
+#else
         Rebar.GetHookRotationAngle(0),
         Rebar.GetHookRotationAngle(1)
+#endif
     ];
 
     /// <summary>

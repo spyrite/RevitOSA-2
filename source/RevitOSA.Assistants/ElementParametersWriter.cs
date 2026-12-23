@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using RevitOSA.Common.Parameters;
-using RevitOSA.Common.Tools;
+using RevitOSA.Common.Extensions;
 namespace RevitOSA.Assistants;
 
 /// <summary>
@@ -42,10 +42,10 @@ public static class ElementParametersWriter
         if (inheritPhase)
             InheritParameter(host, elem, BuiltInParameter.PHASE_CREATED);
 
-        if (inheritSection && ElementParametersReader.IsParameterExistAndHasValue(host, ParameterGuids.p_Identity_Section.ToString()))
+        if (inheritSection && host.IsParameterExistAndHasValue(ParameterGuids.p_Identity_Section.ToString()))
             InheritParameterByGuid(host, elem, ParameterGuids.p_Identity_Section);
 
-        if (inheritZone && ElementParametersReader.IsParameterExistAndHasValue(host, ParameterGuids.p_Identity_Zone.ToString()))
+        if (inheritZone && host.IsParameterExistAndHasValue(ParameterGuids.p_Identity_Zone.ToString()))
             InheritParameterByGuid(host, elem, ParameterGuids.p_Identity_Zone);
 
         if (inheritMarkConstruction)
@@ -55,13 +55,13 @@ public static class ElementParametersWriter
                 SetParameterByGuid(elem, ParameterGuids.p_Mark_Construction, hostMark);
         }
 
-        if (inheritStandartItem && ElementParametersReader.IsParameterExistAndHasValue(host, ParameterNames.pp_StandartItem))
+        if (inheritStandartItem && host.IsParameterExistAndHasValue(ParameterNames.pp_StandartItem))
             InheritParameterByName(host, elem, ParameterNames.pp_StandartItem);
 
-        if (inheritLevel && ElementParametersReader.IsParameterExistAndHasValue(host, ParameterGuids.p_Identity_Level.ToString()))
+        if (inheritLevel && host.IsParameterExistAndHasValue(ParameterGuids.p_Identity_Level.ToString()))
             InheritParameterByGuid(host, elem, ParameterGuids.p_Identity_Level);
 
-        if (inheritNumberOfCol && ElementParametersReader.IsParameterExistAndHasValue(host, ParameterNames.pp_Number_OfCol))
+        if (inheritNumberOfCol && host.IsParameterExistAndHasValue(ParameterNames.pp_Number_OfCol))
             InheritParameterByName(host, elem, ParameterNames.pp_Number_OfCol);
 
         if (defaultWorksetIntId > 0 && !elem.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM).IsReadOnly)

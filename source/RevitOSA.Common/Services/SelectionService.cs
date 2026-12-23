@@ -1,12 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI.Selection;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Filters.ElementFilters;
 using RevitOSA.Common.Filters.SelectionFilters;
-using RevitOSA.Common.Tools;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace RevitOSA.Common.Services;
 
@@ -85,7 +85,7 @@ public static class SelectionService
     public static void SetReinforcedHostElementIds(Document doc, Selection selection)
     {
         List<ElementId> allHostIds = ElementQueryService.GetElementIdsByFilter(doc, StructureElementFilters.Union);
-        List<ElementId> reinforcedIds = ElementQueryService.GetElementIdsByPredicate(doc, allHostIds, RebarHostTools.IsHostIsReinforced);
+        List<ElementId> reinforcedIds = ElementQueryService.GetElementIdsByPredicate(doc, allHostIds, elem => elem.IsReinforced());
         selection.SetElementIds(reinforcedIds);
     }
 

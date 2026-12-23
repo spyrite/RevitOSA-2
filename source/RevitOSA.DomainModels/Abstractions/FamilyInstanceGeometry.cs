@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Tools;
 
 namespace RevitOSA.DomainModels.Abstractions;
@@ -32,8 +33,8 @@ public abstract class FamilyInstanceGeometry : GeometryBase
 
         Dirs = new Directions { X = xDir, Y = yDir, Z = xDir.CrossProduct(yDir) };
 
-        Parameter? parH = ParameterResolver.ResolveHeight(inst);
-        Parameter? parB = ParameterResolver.ResolveWidth(inst);
+        Parameter? parH = inst.GetHeightParameter();
+        Parameter? parB = inst.GetWidthParameter();
         double h;
         double b;
         if (parH is { HasValue: true } && parB is { HasValue: true })

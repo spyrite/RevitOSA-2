@@ -203,13 +203,6 @@ public static class GeometryTools
     }
 
     /// <summary>
-    ///     Модуль вектора покомпонентно (|x|,|y|,|z|).
-    /// </summary>
-    /// <param name="vec">Вектор.</param>
-    /// <returns>Вектор из абсолютных компонент.</returns>
-    public static XYZ VecABS(XYZ vec) => new(Math.Abs(vec.X), Math.Abs(vec.Y), Math.Abs(vec.Z));
-
-    /// <summary>
     ///     Возвращает 8 вершин BoundingBox элемента.
     /// </summary>
     /// <param name="elem">Элемент.</param>
@@ -272,18 +265,6 @@ public static class GeometryTools
         XYZ center = new(points.Sum(p => p.X) / points.Count, points.Sum(p => p.Y) / points.Count, points.Sum(p => p.Z) / points.Count);
         Plane workPlane = Plane.CreateByThreePoints(points[0], points[1], points[2]);
         return [.. points.OrderBy(p => workPlane.XVec.AngleOnPlaneTo(p - center, workPlane.Normal))];
-    }
-
-    /// <summary>
-    ///     Проекция точки на плоскость.
-    /// </summary>
-    /// <param name="plane">Плоскость.</param>
-    /// <param name="point">Точка.</param>
-    /// <returns>Спроецированная точка.</returns>
-    public static XYZ ProjectPointOntoPlane(Plane plane, XYZ point)
-    {
-        plane.Project(point, out UV uv, out _);
-        return plane.Origin + plane.XVec * uv.U + plane.YVec * uv.V;
     }
 
     /// <summary>

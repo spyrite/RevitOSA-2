@@ -5,8 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Nice3point.Revit.Toolkit.External;
 using RevitOSA.Common.Filters.ElementFilters;
-using RevitOSA.Common.Tools;
-
+using RevitOSA.Common.Extensions;
 namespace RevitOSA.ReinforcementTools.Commands;
 
 /// <summary>
@@ -25,7 +24,7 @@ public class OverrideHostGraphicsCommand : ExternalCommand
         List<ElementId> hostIds = [.. new FilteredElementCollector(doc, view.Id)
             .WherePasses(StructureElementFilters.Union)
             .WhereElementIsNotElementType()
-            .Where(elem => RebarHostTools.IsHostIsReinforced(elem))
+            .Where(elem => elem.IsReinforced())
             .Select(elem => elem.Id)];
 
         if (hostIds.Count == 0) return;

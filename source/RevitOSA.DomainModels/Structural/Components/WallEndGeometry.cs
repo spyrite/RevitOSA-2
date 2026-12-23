@@ -1,7 +1,8 @@
-using System.Collections.Generic;
 using Autodesk.Revit.DB;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
+using System.Collections.Generic;
 
 namespace RevitOSA.DomainModels.Structural.Components;
 
@@ -108,8 +109,8 @@ public class WallEndGeometry : GeometryBase
     {
         if (Origins?.CenterMiddleBottom == null) return;
         XYZ center = Origins.CenterMiddleBottom;
-        XYZ p0 = center - GeometryTools.VecABS(Dirs.X) * Dims.T - GeometryTools.VecABS(Dirs.Y) * Dims.T / 2;
-        XYZ p1 = center + GeometryTools.VecABS(Dirs.X) * Dims.T + GeometryTools.VecABS(Dirs.Y) * Dims.T / 2 + Dirs.Z * Dims.H;
+        XYZ p0 = center - Dirs.X.AbsXYZ() * Dims.T - Dirs.Y.AbsXYZ() * Dims.T / 2;
+        XYZ p1 = center + Dirs.X.AbsXYZ() * Dims.T + Dirs.Y.AbsXYZ() * Dims.T / 2 + Dirs.Z * Dims.H;
         Outline = new Outline(p0, p1);
     }
 }

@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
 using RevitOSA.DomainModels.Structural;
@@ -47,7 +48,7 @@ public class VoidModel : ElementModelBase
     /// <summary>
     ///     Марка отверстия.
     /// </summary>
-    public string? Mark => ElementParametersReader.GetElementMark(Void);
+    public string? Mark => Void.GetElementMark();
 
     /// <summary>
     ///     Высота отверстия.

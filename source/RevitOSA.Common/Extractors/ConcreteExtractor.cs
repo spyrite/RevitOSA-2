@@ -26,13 +26,6 @@ public class ConcreteExtractor(Document doc) : ElementExtractor(doc)
         }
     }
 
-    public static bool IsConcrete(Element elem)
-    {
-        foreach (string materialName in GetMaterialNames(elem))
-            if (materialName.StartsWith("Бетон")) return true;
-        return false;
-    }
-
     public List<ElementId> ToFloorIds() => [.. new FilteredElementCollector(Doc, ElemIds).WherePasses(StructureElementFilters.Floors).ToElementIds()];
     public List<ElementId> ToColumnIds() => [.. new FilteredElementCollector(Doc, ElemIds).WherePasses(StructureElementFilters.Columns).ToElementIds()];
     public List<ElementId> ToWallIds() => [.. new FilteredElementCollector(Doc, ElemIds).WherePasses(StructureElementFilters.Walls).ToElementIds()];

@@ -1,4 +1,5 @@
 using Autodesk.Revit.DB.Structure;
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.Tools;
 
@@ -76,7 +77,7 @@ public abstract class RebarHostModel(Element elem) : ElementModelBase(elem)
     {
         get
         {
-            if (!ElementParametersReader.IsParameterExistAndHasValue(Element, ParameterNames.pp_BClass)) return null;
+            if (!Element.IsParameterExistAndHasValue(ParameterNames.pp_BClass)) return null;
             Parameter par = Element.GetParameters(ParameterNames.pp_BClass)[0];
             return par.AsString();
         }

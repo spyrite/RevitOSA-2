@@ -13,23 +13,6 @@ namespace RevitOSA.Common.Tools;
 public static class Sorting
 {
     /// <summary>
-    ///     Числовой порядковый номер из марки вида «Стм-1.2» (для сортировки).
-    /// </summary>
-    /// <param name="elemMark">Марка элемента.</param>
-    /// <returns>Дробный номер; 0, если формат не распознан.</returns>
-    public static double ElemMarkNs(string elemMark)
-    {
-        double ns = 0;
-        if (elemMark.Split('-').Length == 2)
-        {
-            string[] parts = elemMark.Split('-')[^1].Split('.');
-            for (int i = 0; i < parts.Length; i++)
-                if (int.TryParse(parts[i], out int n)) ns += n * Math.Pow(0.01, i);
-        }
-        return ns;
-    }
-
-    /// <summary>
     ///     Сравнение XYZ по округлённым (в мм) координатам.
     /// </summary>
     public class XyzCoordsComparer : IComparer<XYZ>

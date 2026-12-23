@@ -1,3 +1,4 @@
+using RevitOSA.Common.Extensions;
 using RevitOSA.Common.Parameters;
 using RevitOSA.Common.Tools;
 using RevitOSA.DomainModels.Abstractions;
@@ -115,7 +116,7 @@ public class PartitionModel(Element elem) : RebarHostModel(elem)
             List<CompoundStructureLayer> layers = WallType.GetCompoundStructure()?.GetLayers().ToList() ?? [];
             if (layers.Count == 0) return base.BClass;
             if (Doc.GetElement(layers[0].MaterialId) is not Material material) return base.BClass;
-            if (!ElementParametersReader.IsParameterExistAndHasValue(material, ParameterNames.pp_BClass)) return base.BClass;
+            if (!material.IsParameterExistAndHasValue(ParameterNames.pp_BClass)) return base.BClass;
             Parameter par = material.GetParameters(ParameterNames.pp_BClass)[0];
             return par.StorageType switch
             {
